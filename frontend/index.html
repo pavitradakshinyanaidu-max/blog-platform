@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown Blog Editor</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+      background-color: #f9fafb;
+    }
+    textarea {
+      width: 100%;
+      height: 200px;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      resize: vertical;
+    }
+    #preview {
+      margin-top: 20px;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.1);
+    }
+    button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin-top: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📝 Write Your Blog (Markdown Supported)</h1>
+  <input id="title" placeholder="Enter Blog Title" style="width:100%; padding:10px; margin-bottom:10px; font-size:16px;">
+  
+  <textarea id="editor" placeholder="Write your Markdown here..."></textarea>
+  
+  <h2>👀 Preview</h2>
+  <div id="preview"></div>
+  
+  <button onclick="publish()">Publish</button>
+
+  <script>
+    const editor = document.getElementById("editor");
+    const preview = document.getElementById("preview");
+
+    // Live preview of Markdown
+    editor.addEventListener("input", () => {
+      preview.innerHTML = marked.parse(editor.value);
+    });
+
+    async function publish() {
+      const title = document.getElementById("title").value;
+      const markdown = editor.value;
+
+      if (!title || !markdown) {
+        alert("Please write a title and some content!");
+        return;
+      }
+
+      // 👇 Backend URL
+      const response = await fetch("http://localhost:3000/publish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, markdown })
+      });
+
+      if (response.ok) {
+        alert("✅ Blog Published Successfully!");
+        editor.value = "";
+        preview.innerHTML = "";
+        document.getElementById("title").value = "";
+      } else {
+        alert("❌ Failed to publish blog!");
+      }
+    }
+  </script>
+</body>
+</html>
