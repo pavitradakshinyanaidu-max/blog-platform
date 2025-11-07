@@ -1,90 +1,140 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Markdown Blog Editor</title>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pavitra Dakshinya Cloud Blog Platform</title>
   <style>
     body {
-      font-family: Arial, sans-serif;
-      margin: 30px;
-      background-color: #f9fafb;
+      font-family: "Segoe UI", sans-serif;
+      background-color: #f5f7fa;
+      color: #222;
+      margin: 0;
+      padding: 0;
     }
-    textarea {
+
+    .container {
+      width: 90%;
+      max-width: 900px;
+      margin: 40px auto;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      padding: 30px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    input, textarea {
       width: 100%;
-      height: 200px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
       padding: 10px;
       font-size: 16px;
-      border-radius: 8px;
-      border: 1px solid #ccc;
+      margin-top: 10px;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      height: 200px;
       resize: vertical;
     }
-    #preview {
+
+    .preview {
       margin-top: 20px;
-      padding: 20px;
-      background: white;
+      padding: 15px;
+      background: #fafafa;
       border-radius: 8px;
-      box-shadow: 0 0 5px rgba(0,0,0,0.1);
+      border: 1px solid #ddd;
     }
+
     button {
-      background-color: #007bff;
+      display: inline-block;
+      margin-top: 15px;
+      padding: 10px 25px;
+      background-color: #0078ff;
       color: white;
+      font-size: 16px;
       border: none;
-      padding: 10px 20px;
-      margin-top: 10px;
       border-radius: 6px;
       cursor: pointer;
+      transition: 0.2s;
     }
+
     button:hover {
-      background-color: #0056b3;
+      background-color: #005fcc;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #777;
+      font-size: 14px;
     }
   </style>
 </head>
 <body>
+  <div class="container">
+    <h1>📝 Pavitra Dakshinya’s Markdown Blog Platform</h1>
 
-  <h1>📝 Write Your Blog (Markdown Supported)</h1>
-  <input id="title" placeholder="Enter Blog Title" style="width:100%; padding:10px; margin-bottom:10px; font-size:16px;">
-  
-  <textarea id="editor" placeholder="Write your Markdown here..."></textarea>
-  
-  <h2>👀 Preview</h2>
-  <div id="preview"></div>
-  
-  <button onclick="publish()">Publish</button>
+    <input type="text" id="title" placeholder="Enter your blog title here..." />
+    <textarea id="content" placeholder="Write your blog content using Markdown..."></textarea>
 
+    <h3>👁️ Preview</h3>
+    <div id="preview" class="preview"></div>
+
+    <button onclick="publishBlog()">Publish Blog</button>
+  </div>
+
+  <footer>
+    © 2025 Pavitra Dakshinya | Cloud Computing Blog Project 🌥️
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script>
-    const editor = document.getElementById("editor");
-    const preview = document.getElementById("preview");
+    const contentEl = document.getElementById("content");
+    const previewEl = document.getElementById("preview");
 
-    // Live preview of Markdown
-    editor.addEventListener("input", () => {
-      preview.innerHTML = marked.parse(editor.value);
+    // ✅ Live Markdown Preview
+    contentEl.addEventListener("input", () => {
+      previewEl.innerHTML = marked.parse(contentEl.value);
     });
 
-    async function publish() {
-      const title = document.getElementById("title").value;
-      const markdown = editor.value;
+    // ✅ Publish Blog Function
+    async function publishBlog() {
+      const title = document.getElementById("title").value.trim();
+      const content = document.getElementById("content").value.trim();
 
-      if (!title || !markdown) {
-        alert("Please write a title and some content!");
+      if (!title || !content) {
+        alert("⚠️ Please fill in both title and content!");
         return;
       }
 
-      // 👇 Backend URL
-      const response = await fetch("http://localhost:3000/publish", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, markdown })
-      });
+      try {
+        const response = await fetch("http://localhost:10000/publish", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ title, content }),
+        });
 
-      if (response.ok) {
-        alert("✅ Blog Published Successfully!");
-        editor.value = "";
-        preview.innerHTML = "";
-        document.getElementById("title").value = "";
-      } else {
-        alert("❌ Failed to publish blog!");
+        const data = await response.json();
+
+        if (response.ok) {
+          alert("✅ Pavitra’s Blog Published Successfully!");
+          document.getElementById("title").value = "";
+          document.getElementById("content").value = "";
+          previewEl.innerHTML = "";
+        } else {
+          alert("❌ Pavitra’s Blog Failed to Publish!");
+        }
+      } catch (error) {
+        console.error("Error:", error);
+        alert("❌ Pavitra’s Blog Failed to Publish!");
       }
     }
   </script>
